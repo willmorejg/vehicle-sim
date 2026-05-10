@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Trip {{ trip.id[:8] }} — Vehicle Sim{% endblock %}
+
+{% block head %}
+<link rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  #map {
+    height: calc(100vh - 130px);
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,.15);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-2">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/">Simulations</a></li>
+    <li class="breadcrumb-item">
+      <a href="/sim/{{ trip.simulation_id }}" class="font-monospace">{{ trip.simulation_id[:8] }}</a>
+    </li>
+    <li class="breadcrumb-item active font-monospace">{{ trip.id[:8] }}</li>
+  </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+  <div class="d-flex gap-3 align-items-center">
+    <h6 class="mb-0 font-monospace">Trip {{ trip.id[:8] }}</h6>
+    {% if trip.route_length_m %}
+      <span class="text-muted small">{{ "%.2f"|format(trip.route_length_m / 1000) }} km</span>
+    {% endif %}
+    {% if trip.route_duration_s %}
+      <span class="text-muted small">{{ "%.1f"|format(trip.route_duration_s / 60) }} min</span>
+    {% endif %}
+    {% if trip.position_count %}
+      <span class="text-muted small">{{ trip.position_count }} positions</span>
+    {% endif %}
+  </div>
+  <span class="text-muted small">{{ trip.route_source or "" }}</span>
+</div>
+
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const map = L.map("map");
+
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    maxZoom: 19,
+  }).addTo(map);
+
+  fetch("/api/trip/{{ trip.id }}/positions")
+    .then(r => r.json())
+    .then(positions => {
+      if (!positions.length) {
+        map.setView([0, 0], 2);
+        return;
+      }
+
+      const latlngs = positions.map(p => [p.lat, p.lon]);
+
+      L.polyline(latlngs, { color: "#2563eb", weight: 3, opacity: 0.8 }).addTo(map);
+
+      positions.forEach((p, i) => {
+        const isStart = i === 0;
+        const isEnd   = i === positions.length - 1;
+        const color   = isStart ? "#16a34a" : isEnd ? "#dc2626" : "#6b7280";
+        const radius  = isStart || isEnd ? 8 : 5;
+
+        const speedKph = p.speed_ms != null ? (p.speed_ms * 3.6).toFixed(1) + " km/h" : "N/A";
+        const bearing  = p.bearing_deg != null ? p.bearing_deg.toFixed(0) + "°" : "N/A";
+        const road     = p.road_class || "N/A";
+        const label    = isStart ? "<b>Start</b><br>" : isEnd ? "<b>End</b><br>" : "";
+
+        L.circleMarker([p.lat, p.lon], {
+          radius,
+          fillColor: color,
+          color: "#ffffff",
+          weight: 1.5,
+          fillOpacity: 0.9,
+        })
+        .bindPopup(
+          `${label}T+${p.sim_time_s.toFixed(1)} s<br>` +
+          `Speed: ${speedKph}<br>` +
+          `Bearing: ${bearing}<br>` +
+          `Road: ${road}`
+        )
+        .addTo(map);
+      });
+
+      map.fitBounds(latlngs, { padding: [24, 24] });
+    });
+</script>
+{% endblock %}

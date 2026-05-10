@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Simulations — Vehicle Sim{% endblock %}
+
+{% block content %}
+<h5 class="mb-3">Simulations</h5>
+
+{% if not simulations %}
+  <p class="text-muted">No simulations found in the database.</p>
+{% else %}
+<div class="table-responsive">
+  <table class="table table-hover table-sm align-middle bg-white rounded shadow-sm">
+    <thead class="table-dark">
+      <tr>
+        <th>ID</th>
+        <th>Label</th>
+        <th>Area</th>
+        <th>Costing</th>
+        <th>Status</th>
+        <th class="text-end">Trips</th>
+        <th>Created</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for s in simulations %}
+      <tr>
+        <td><a href="/sim/{{ s.id }}" class="font-monospace">{{ s.id[:8] }}</a></td>
+        <td>{{ s.label or "—" }}</td>
+        <td>{{ s.area_name or "—" }}</td>
+        <td>{{ s.costing or "—" }}</td>
+        <td>
+          {% if s.status == "complete" %}
+            <span class="badge bg-success">complete</span>
+          {% elif s.status == "running" %}
+            <span class="badge bg-warning text-dark">running</span>
+          {% else %}
+            <span class="badge bg-danger">{{ s.status }}</span>
+          {% endif %}
+        </td>
+        <td class="text-end">{{ s.trips }}</td>
+        <td class="text-muted small">{{ s.created_at[:19] }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

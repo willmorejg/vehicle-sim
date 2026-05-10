@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Sim {{ sim.id[:8] }} — Vehicle Sim{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/">Simulations</a></li>
+    <li class="breadcrumb-item active font-monospace">{{ sim.id[:8] }}</li>
+  </ol>
+</nav>
+
+<div class="mb-3 d-flex gap-3 align-items-center flex-wrap">
+  <h5 class="mb-0">{{ sim.label or "Simulation " ~ sim.id[:8] }}</h5>
+  {% if sim.status == "complete" %}
+    <span class="badge bg-success">complete</span>
+  {% elif sim.status == "running" %}
+    <span class="badge bg-warning text-dark">running</span>
+  {% else %}
+    <span class="badge bg-danger">{{ sim.status }}</span>
+  {% endif %}
+  <span class="text-muted small">{{ sim.area_name }}</span>
+</div>
+
+{% if not trips %}
+  <p class="text-muted">No trips recorded for this simulation.</p>
+{% else %}
+<div class="table-responsive">
+  <table class="table table-hover table-sm align-middle bg-white rounded shadow-sm">
+    <thead class="table-dark">
+      <tr>
+        <th>Trip ID</th>
+        <th>Origin</th>
+        <th>Destination</th>
+        <th class="text-end">Length (km)</th>
+        <th class="text-end">Duration (min)</th>
+        <th class="text-end">Positions</th>
+        <th>Source</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for t in trips %}
+      <tr>
+        <td><a href="/trip/{{ t.id }}" class="font-monospace">{{ t.id[:8] }}</a></td>
+        <td class="small text-muted">
+          {{ "%.5f"|format(t.origin_lat) }}, {{ "%.5f"|format(t.origin_lon) }}
+        </td>
+        <td class="small text-muted">
+          {{ "%.5f"|format(t.dest_lat) }}, {{ "%.5f"|format(t.dest_lon) }}
+        </td>
+        <td class="text-end">
+          {% if t.route_length_m %}{{ "%.2f"|format(t.route_length_m / 1000) }}{% else %}—{% endif %}
+        </td>
+        <td class="text-end">
+          {% if t.route_duration_s %}{{ "%.1f"|format(t.route_duration_s / 60) }}{% else %}—{% endif %}
+        </td>
+        <td class="text-end">{{ t.position_count }}</td>
+        <td>{{ t.route_source or "—" }}</td>
+        <td>
+          {% if t.status == "complete" %}
+            <span class="badge bg-success">complete</span>
+          {% else %}
+            <span class="badge bg-warning text-dark">{{ t.status }}</span>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

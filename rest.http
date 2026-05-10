@@ -1,0 +1,61 @@
+GET http://localhost:8002/status
+###
+curl -X POST http://localhost:8002/route \
+  -H "Content-Type: application/json" \
+  -d '{
+    "locations": [
+      {"lat": 40.7128, "lon": -74.0060},
+      {"lat": 40.7580, "lon": -73.9855}
+    ],
+    "costing": "auto",
+    "directions_options": {"units": "miles"}
+  }'
+###
+curl -X POST http://localhost:8002/route \
+  -H "Content-Type: application/json" \
+  -d '{
+    "locations": [
+      {"lat": 40.6941734328439, "lon": -74.28309891844849},
+      {"lat": 40.69857411172497, "lon": -74.28166125440593}
+    ],
+    "costing": "auto",
+    "directions_options": {"units": "miles"}
+  }'
+###
+curl -X POST http://localhost:8002/isochrone \
+  -H "Content-Type: application/json" \
+  -d '{
+    "locations": [{"lat": 40.7128, "lon": -74.0060}],
+    "costing": "auto",
+    "contours": [
+      {"time": 10},
+      {"time": 20},
+      {"time": 30}
+    ]
+  }'
+###
+curl -X POST http://localhost:8002/sources_to_targets \
+  -H "Content-Type: application/json" \
+  -d '{
+    "sources": [
+      {"lat": 40.7128, "lon": -74.0060}
+    ],
+    "targets": [
+      {"lat": 40.7580, "lon": -73.9855},
+      {"lat": 40.6892, "lon": -74.0445}
+    ],
+    "costing": "auto"
+  }'
+###
+curl -X POST http://localhost:8002/trace_route \
+  -H "Content-Type: application/json" \
+  -d '{
+    "shape": [
+      {"lat": 40.7128, "lon": -74.0060},
+      {"lat": 40.7200, "lon": -74.0000},
+      {"lat": 40.7300, "lon": -73.9950}
+    ],
+    "costing": "auto",
+    "shape_match": "map_snap"
+  }'
+  ###
